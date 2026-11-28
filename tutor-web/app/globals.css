@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   LearnOS design language — taken from the reference: warm cream-to-peach
+   light, frosted translucent panels, one near-black card for contrast, a
+   single coral accent, generous radius and air. Calm, not candy.
+--------------------------------------------------------------------------- */
+
+:root {
+  --ink: #2b2521;
+  --ink-2: #5d534b;
+  --muted: #94897e;
+
+  --paper: #f3e9e1;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-solid: #fffdfb;
+  --surface-2: rgba(255, 255, 255, 0.45);
+  --line: rgba(255, 255, 255, 0.75);
+  --hairline: rgba(43, 37, 33, 0.07);
+
+  --accent: #e08356;
+  --accent-deep: #c9663a;
+  --accent-soft: #f7e2d6;
+  --night: #17120f;
+
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-sm: 12px;
+
+  --shadow-card: 0 18px 44px -24px rgba(90, 58, 40, 0.35);
+  --shadow-pill: 0 6px 18px -8px rgba(90, 58, 40, 0.45);
+}
+
+html, body { height: 100%; }
+/* nothing should scroll sideways on a phone */
+html { overflow-x: hidden; }
+
+body {
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* the soft peach wash from the reference, with light coming from the left */
+  background:
+    radial-gradient(70% 55% at 2% 18%, rgba(255, 246, 232, 0.95) 0%, transparent 60%),
+    radial-gradient(60% 50% at 88% 6%, rgba(238, 228, 224, 0.9) 0%, transparent 65%),
+    radial-gradient(90% 70% at 20% 100%, rgba(240, 198, 170, 0.55) 0%, transparent 70%),
+    linear-gradient(135deg, #f7efe7 0%, #f0ded2 48%, #e9dcd6 100%);
+  background-attachment: fixed;
+}
+
+/* a faint diagonal light streak, as in the reference */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(104deg, transparent 38%, rgba(255, 255, 255, 0.5) 46%,
+                              transparent 54%);
+  opacity: 0.6;
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(20px);
+  }
+  .card-solid {
+    background: var(--surface-solid);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-card);
+  }
+  .card-night {
+    background: radial-gradient(120% 120% at 88% 10%, #30241d 0%, var(--night) 55%);
+    border-radius: var(--r-lg);
+    color: #f4ece6;
+    box-shadow: var(--shadow-card);
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .nav-item:hover { background: rgba(255, 255, 255, 0.5); color: var(--ink); }
+  .nav-item[data-active="true"] {
+    background: var(--surface-solid);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-pill);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--surface-solid);
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+    transition: 0.15s;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-deep); }
+  .btn-accent {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: var(--shadow-pill);
+  }
+  .btn-accent:hover:not(:disabled) { filter: brightness(1.06); color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .meter { height: 8px; border-radius: 99px; background: rgba(43, 37, 33, 0.08); overflow: hidden; }
+  .meter > span {
+    display: block; height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #f0b48c, var(--accent));
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 11px; border-radius: 99px;
+    font-size: 12px; font-weight: 500;
+    background: var(--accent-soft); color: var(--accent-deep);
+  }
+  .chip-quiet { background: rgba(43, 37, 33, 0.055); color: var(--ink-2); }
+  .field {
+    width: 100%; padding: 11px 14px; font-size: 14px;
+    border-radius: 13px; border: 1px solid var(--hairline);
+    background: var(--surface-solid); color: var(--ink);
+  }
+  .field:focus { outline: none; border-color: var(--accent); }
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(43, 37, 33, 0.16); border-radius: 99px;
+  border: 3px solid transparent; background-clip: content-box;
+}

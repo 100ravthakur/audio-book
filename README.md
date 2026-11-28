@@ -1,5 +1,30 @@
 # Your Voice  ·  きみのこえ
 
+Two halves of one project:
+
+- **The reader** — turn a PDF, webpage, EPUB or text file into narrated audio,
+  with word-level read-along and click-a-word-to-seek. Static page in `web/`,
+  served by `audioreader/`.
+- **The tutor (LearnOS)** — the same sources, but *taught*: explain, example,
+  question, wait, mark, adapt, and remember all of it between visits. Next.js
+  app in `tutor-web/`, served by `learnos/`.
+
+The tutor imports the reader directly, so parsing and narration are written
+once. A lesson can be read aloud with the same voices and the same word
+timings that drive the reader's read-along.
+
+```powershell
+python -m uvicorn learnos.api:app --port 8800    # tutor API (also serves speech)
+cd tutor-web; npm install; npm run dev           # tutor UI  -> localhost:3000
+python -m audioreader serve                      # the reader -> localhost:8080
+```
+
+Both are free to run: narration costs nothing, and the tutor falls back to a
+keyless offline mode. See **Running it for real** for a free Groq key, and
+`.env.tutor.example` for the tutor's settings.
+
+---
+
 Turn a **PDF**, a **webpage**, an **EPUB** or a text file into narrated audio —
 either read word for word, or explained to you chapter by chapter.
 
