@@ -250,6 +250,78 @@ enter the same string under **⚙ backend** on the page.
 
 For a whole book, run it locally. The hosted copy is for articles and chapters.
 
+---
+
+## Running it for real
+
+Configuration is read from the environment, and from a `.env` beside the code
+if there is one. Real environment variables always win, so a container's own
+settings beat anything left in the image. Copy `.env.example` to `.env`.
+
+```powershell
+docker compose up --build
+```
+
+Or without Docker:
+
+```powershell
+python -m pip install -r requirements.txt; python -m audioreader serve
+```
+
+### Which free API to use
+
+**Groq.** Free, no card, and fast enough that a chapter comes back in about a
+second. Key at <https://console.groq.com/keys>, then in `.env`:
+
+```
+EXPLAIN_CHAIN=openai,local
+OPENAI_API_KEY=gsk_...
+OPENAI_BASE_URL=https://api.groq.com/openai/v1
+OPENAI_MODEL=llama-3.3-70b-versatile
+```
+
+Google Gemini is the next best and has a much larger context, so prefer it for
+very long chapters: base `https://generativelanguage.googleapis.com/v1beta/openai`,
+key from <https://aistudio.google.com/apikey>.
+
+Neither publishes its exact free limits any more - both put the live numbers in
+your own console - so the app is built not to care:
+
+- **`EXPLAIN_CHAIN`** tries engines in order and ends at the offline outline.
+  A book finishes even when a quota runs out part way; the job reports which
+  sections degraded rather than failing.
+- **Answers are cached** on disk, keyed by text, model and length, so
+  re-running a chapter costs no quota at all. `EXPLAIN_CACHE=false` to disable.
+- **429 and 5xx are retried** with exponential backoff, honouring `Retry-After`.
+  `EXPLAIN_GAP_MS` paces calls if a tier is strict.
+
+A sensible free setup is `EXPLAIN_CHAIN=openai,local` with Groq, which costs
+nothing and never stalls.
+
+### Hardening
+
+| Setting | Why |
+|---|---|
+| `ALLOWED_ORIGINS` | lock the API to your own site |
+| `APP_TOKEN` | require `X-App-Token` on every call |
+| `MAX_UPLOAD_MB`, `MAX_SECTIONS` | bound what one request can cost you |
+| `JOB_TTL_MIN` | delete generated audio after N minutes |
+| `LOG_LEVEL` | `INFO` logs job start, finish and fallbacks |
+
+Keys are never written to disk or logged - anything key-shaped is replaced with
+`«redacted»` on its way to the log, and `/api/health` reports only whether a key
+is present. URLs that resolve to private, loopback or link-local addresses are
+refused, so a public instance cannot be used to reach your internal network.
+
+### Tests
+
+```powershell
+python -m pytest -q
+```
+
+Covers text cleanup, speech rewriting, chunking, MP3 frame timing, the SSRF
+guard, secret redaction, `.env` precedence and cache keys. No network needed.
+
 ## Custom voices
 
 The speech layer is one function — `speak_async` in `audioreader/tts.py`.

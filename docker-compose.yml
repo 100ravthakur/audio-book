@@ -1,0 +1,10 @@
+services:
+  audioreader:
+    build: .
+    ports: ["8080:8080"]
+    env_file: [.env]
+    volumes:
+      - audioreader-data:/data     # cache survives a restart
+    restart: unless-stopped
+volumes:
+  audioreader-data:

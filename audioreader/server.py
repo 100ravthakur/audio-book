@@ -13,7 +13,7 @@ Configuration (all optional, read from the environment):
 from __future__ import annotations
 
 import asyncio
-import os
+import logging
 import shutil
 import time
 import uuid
@@ -25,25 +25,32 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from . import __version__
+from . import config as cfg
 from .extract import load
 from .model import Document
 from .tts import DEFAULT_VOICE, PRESETS, list_voices, resolve_voice, speak_async
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
-# Hosted filesystems are usually read-only outside the temp dir.
-WORK = Path(os.environ.get("WORK_DIR") or (ROOT / "out" / "_web"))
+
+WORK = Path(cfg.WORK_DIR)
 try:
     WORK.mkdir(parents=True, exist_ok=True)
-except OSError:
+except OSError:                      # hosted disks are often read-only
     WORK = Path("/tmp/audioreader")
     WORK.mkdir(parents=True, exist_ok=True)
 
-MAX_UPLOAD = int(os.environ.get("MAX_UPLOAD_MB", "120")) * 1024 * 1024
-MAX_SECTIONS = int(os.environ.get("MAX_SECTIONS", "0"))
-JOB_TTL = int(os.environ.get("JOB_TTL_MIN", "60")) * 60
-APP_TOKEN = os.environ.get("APP_TOKEN", "")
-ORIGINS = [o.strip() for o in os.environ.get("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+MAX_UPLOAD = cfg.MAX_UPLOAD_MB * 1024 * 1024
+MAX_SECTIONS = cfg.MAX_SECTIONS
+JOB_TTL = cfg.JOB_TTL_MIN * 60
+APP_TOKEN = cfg.APP_TOKEN
+ORIGINS = cfg.ALLOWED_ORIGINS
+
+logging.basicConfig(
+    level=getattr(logging, cfg.LOG_LEVEL, logging.INFO),
+    format="%(asctime)s %(levelname)-7s %(name)s  %(message)s",
+)
+log = logging.getLogger("audioreader")
 
 app = FastAPI(title="AudioReader", version=__version__)
 app.add_middleware(
@@ -68,6 +75,7 @@ class Job:
     message: str = ""
     created: float = field(default_factory=time.time)
     tracks: list[dict] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
 
 
 def check_token(token: str | None) -> None:
@@ -112,6 +120,7 @@ async def health() -> dict:
         "max_upload_mb": MAX_UPLOAD // 1024 // 1024,
         "max_sections": MAX_SECTIONS or None,
         "jobs": len(JOBS),
+        "config": cfg.summary(),
         "explain": available(),
     }
 
@@ -297,13 +306,32 @@ async def _run_job(job, doc, picked, out_dir, mode, backend, voice, rate, target
                    creds=None):
     from .explain import explain_section
 
+    started = time.time()
+    log.info("job %s started: %d section(s), mode=%s engine=%s voice=%s",
+             job.id, len(picked), mode, backend, voice)
     try:
         for n, sec in picked:
             text = sec.text
             if mode == "explain":
-                text = await asyncio.to_thread(
-                    explain_section, sec, doc.title, target, backend, creds
-                )
+                used: list[str] = []
+                try:
+                    text = await asyncio.to_thread(
+                        explain_section, sec, doc.title, target, backend, creds, used
+                    )
+                    # The chain can quietly end at the outline; say so.
+                    if backend == "auto" and used and used[-1] == "local"                             and cfg.EXPLAIN_CHAIN[:1] != ["local"]:
+                        job.notes.append(
+                            f"Section {n}: no explanation engine answered, "
+                            f"used the offline outline.")
+                except Exception as exc:
+                    # One chapter failing must not lose the whole book: say so
+                    # and carry on with the offline outline for this one.
+                    log.warning("job %s: explanation fell back to offline on "
+                                "section %s: %s", job.id, n, cfg.redact(str(exc))[:200])
+                    job.notes.append(f"Section {n}: {cfg.redact(str(exc))[:160]}")
+                    text = await asyncio.to_thread(
+                        explain_section, sec, doc.title, target, "local", None
+                    )
             path = out_dir / f"{n:03d}.mp3"
             await speak_async(f"{sec.title}.\n\n{text}", path, voice=voice, rate=rate,
                               cue_path=out_dir / f"{n:03d}.json")
@@ -320,9 +348,13 @@ async def _run_job(job, doc, picked, out_dir, mode, backend, voice, rate, target
             )
             job.done += 1
         job.state = "done"
+        log.info("job %s finished: %d track(s) in %.0fs%s", job.id, job.done,
+                 time.time() - started,
+                 f" ({len(job.notes)} fell back)" if job.notes else "")
     except Exception as exc:
         job.state = "error"
-        job.message = str(exc)
+        job.message = cfg.redact(str(exc))
+        log.error("job %s failed: %s", job.id, job.message[:300])
 
 
 @app.get("/api/job/{job_id}")
@@ -341,6 +373,7 @@ async def api_job(job_id: str) -> dict:
         "done": job.done,
         "total": job.total,
         "message": job.message,
+        "notes": job.notes,
         "title": job.title,
         "tracks": job.tracks,
     }

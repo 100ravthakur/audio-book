@@ -570,7 +570,9 @@ async function jfetch(path, opts = {}) {
 function fillEngines() {
   const ex = (health && health.explain) || { local: true };
   const sel = $('backend');
+  const chain = (ex.chain || []).join(' → ');
   const opts = [
+    ['auto', `Best available${chain ? ` — ${chain}` : ''}`, true],
     ['local', 'Offline outline — no key needed', true],
     ['anthropic', `Claude — ${ex.anthropic_model || 'claude'}`, !!ex.anthropic],
     ['openai', `OpenAI-compatible — ${ex.openai_model || ''}`, !!ex.openai],
@@ -584,7 +586,7 @@ function fillEngines() {
     o.disabled = !ok && !ex.byok;
     sel.appendChild(o);
   }
-  sel.value = ex.anthropic ? 'anthropic' : (ex.openai ? 'openai' : 'local');
+  sel.value = (ex.anthropic || ex.openai) ? 'auto' : 'local';
   sel.onchange = engineNote;
   engineNote();
 }
@@ -658,12 +660,14 @@ function engineNote() {
   const ex = (health && health.explain) || {};
   const v = $('backend').value;
   $('engineNote').textContent =
-    v === 'local' ? 'Picks out the key sentences. Instant, free, fairly blunt.'
+    v === 'auto' ? 'Tries each engine in turn and ends at the offline outline, '
+                 + 'so a long book finishes even if one runs out of quota.'
+    : v === 'local' ? 'Picks out the key sentences. Instant, free, fairly blunt.'
     : v === 'anthropic' ? 'Claude writes a real explanation of each chapter.'
     : `Sends each chapter to ${ex.openai_base || 'the configured API'}.`;
 
   // Offer the key field whenever the server has no key of its own for this engine.
-  const needsKey = v !== 'local' && !ex[v];
+  const needsKey = v !== 'local' && v !== 'auto' && !ex[v];
   $('keyBox').classList.toggle('hide', !needsKey);
   $('baseRow').classList.toggle('hide', v !== 'openai');
   $('provRow').classList.toggle('hide', v !== 'openai');
@@ -887,8 +891,10 @@ $('target').oninput = estimate;
 $('render').onclick = async () => {
   $('err2').classList.add('hide');
   rememberKey();
-  if (mode === 'explain' && $('backend').value !== 'local'
-      && !AI.key && !(health.explain || {})[$('backend').value]) {
+  // "auto" and "local" always work — the server's chain ends offline.
+  const eng = $('backend').value;
+  if (mode === 'explain' && eng !== 'local' && eng !== 'auto'
+      && !AI.key && !(health.explain || {})[eng]) {
     $('err2').textContent = 'That engine needs an API key. Paste one above, or switch to the offline outline.';
     $('err2').classList.remove('hide');
     return;
@@ -937,6 +943,11 @@ async function poll() {
   }
   if (j.state === 'running') return setTimeout(poll, 1200);
   resetBtn();
+  if (j.notes && j.notes.length) {
+    $('err2').innerHTML = `${j.notes.length} section(s) fell back to the offline ` +
+      `outline:<br>${j.notes.map(esc).join('<br>')}`;
+    $('err2').classList.remove('hide');
+  }
   if (j.state === 'error') {
     $('err2').textContent = j.message; $('err2').classList.remove('hide');
     now('It stopped partway.', esc(j.message));

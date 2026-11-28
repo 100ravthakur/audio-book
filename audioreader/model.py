@@ -55,9 +55,10 @@ def clean(raw: str) -> str:
 
     # Join words broken across a line by a hyphen: "exam-\nple" -> "example"
     raw = re.sub(r"(\w)-\n(\w)", r"\1\2", raw)
-    # A single newline inside a paragraph is a soft wrap, not a break.
-    raw = re.sub(r"(?<![.!?:;\n])\n(?!\n)", " ", raw)
 
+    # Throw away junk lines BEFORE soft wraps are joined. A page number sits on
+    # its own line; join first and it gets glued to the next page's first
+    # sentence, where nothing can recognise it any more.
     out_lines = []
     for line in raw.split("\n"):
         s = line.strip()
@@ -85,6 +86,8 @@ def clean(raw: str) -> str:
         out_lines.append(s)
 
     text = "\n".join(out_lines)
+    # Now a single newline inside a paragraph is a soft wrap, not a break.
+    text = re.sub(r"(?<![.!?:;\n])\n(?!\n)", " ", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
@@ -101,10 +104,13 @@ _ABBREV = [
     (r"\bp\.\s*(?=\d)", "page "),
 ]
 
+# The amount must not swallow a trailing comma or full stop, or "$500," turns
+# into "500, dollars".
+_AMOUNT = r"(\d+(?:,\d{3})*(?:\.\d+)?)"
 _CURRENCY = [
-    (r"\$\s?([\d][\d,.]*)", r"\1 dollars"), (r"₹\s?([\d][\d,.]*)", r"\1 rupees"),
-    (r"€\s?([\d][\d,.]*)", r"\1 euros"), (r"£\s?([\d][\d,.]*)", r"\1 pounds"),
-    (r"¥\s?([\d][\d,.]*)", r"\1 yen"),
+    (rf"\$\s?{_AMOUNT}", r"\1 dollars"), (rf"₹\s?{_AMOUNT}", r"\1 rupees"),
+    (rf"€\s?{_AMOUNT}", r"\1 euros"), (rf"£\s?{_AMOUNT}", r"\1 pounds"),
+    (rf"¥\s?{_AMOUNT}", r"\1 yen"),
 ]
 
 _SYMBOLS = {
