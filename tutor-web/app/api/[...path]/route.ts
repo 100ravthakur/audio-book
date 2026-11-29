@@ -7,8 +7,10 @@
  * knows only its own origin; the tutor URL, the token, the model key and
  * the database all stay behind it.
  */
-const API = process.env.LEARNOS_API || "http://127.0.0.1:8800";
-const TOKEN = process.env.APP_TOKEN || "";
+// Trimmed: a value pasted into a dashboard often carries a trailing
+// newline, and the server compares the token exactly.
+const API = (process.env.LEARNOS_API || "http://127.0.0.1:8800").trim().replace(/\/+$/, "");
+const TOKEN = (process.env.APP_TOKEN || "").trim();
 
 // Audio and other binaries must stream, so never buffer or cache.
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ async function forward(req: Request, path: string[]) {
       api: API,
       hasToken: Boolean(TOKEN),
       tokenLength: TOKEN.length,
+      rawTokenLength: (process.env.APP_TOKEN || "").length,
     });
   }
 
