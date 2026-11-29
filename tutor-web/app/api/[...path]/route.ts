@@ -14,6 +14,16 @@ const TOKEN = process.env.APP_TOKEN || "";
 export const dynamic = "force-dynamic";
 
 async function forward(req: Request, path: string[]) {
+  // A deploy-time check: does this function actually see its configuration?
+  // Reports only whether values are present, never what they are.
+  if (path[0] === "__proxy") {
+    return Response.json({
+      api: API,
+      hasToken: Boolean(TOKEN),
+      tokenLength: TOKEN.length,
+    });
+  }
+
   const url = new URL(req.url);
   const target = `${API}/api/${path.join("/")}${url.search}`;
 
