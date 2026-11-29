@@ -76,7 +76,10 @@ def _creds(body: dict) -> dict:
 
 @app.get("/api/health")
 def health() -> dict:
+    import hashlib
+    fp = hashlib.sha256(APP_TOKEN.encode()).hexdigest()[:10] if APP_TOKEN else None
     return {"ok": True, "version": app.version, "ai": ai.available(),
+            "token_fingerprint": fp,
             "store": store.BACKEND, "voice": voice.available(),
             "stats": store.user_stats(USER)}
 

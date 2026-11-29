@@ -19,11 +19,17 @@ async function forward(req: Request, path: string[]) {
   // A deploy-time check: does this function actually see its configuration?
   // Reports only whether values are present, never what they are.
   if (path[0] === "__proxy") {
+    // A fingerprint, not the token: enough to prove both sides hold the
+    // same string, useless to anyone who sees it.
+    const digest = await crypto.subtle.digest(
+      "SHA-256", new TextEncoder().encode(TOKEN));
+    const fp = [...new Uint8Array(digest)]
+      .map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 10);
     return Response.json({
       api: API,
       hasToken: Boolean(TOKEN),
       tokenLength: TOKEN.length,
-      rawTokenLength: (process.env.APP_TOKEN || "").length,
+      tokenFingerprint: TOKEN ? fp : null,
     });
   }
 
