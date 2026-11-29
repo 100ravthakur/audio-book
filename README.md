@@ -334,6 +334,16 @@ tutor. Create a free MongoDB Atlas **M0** cluster, add a database user, allow
 access from anywhere (`0.0.0.0/0`, since Render has no fixed IP), and copy the
 connection string with the real password substituted in.
 
+Check the string before you paste it anywhere:
+
+```powershell
+python -m learnos.check "mongodb+srv://user:PASSWORD@cluster0.xxxxx.mongodb.net/"
+```
+
+It does a real write-read-delete and names the cause when it fails — a wrong
+password, a paused cluster, or an IP that is not allow-listed all look like
+the same unhelpful timeout otherwise. The password is never printed back.
+
 **2 · Render.** New → Blueprint → this repo. It reads `render.yaml` and creates
 both services. On the **learnos** service → Environment, set:
 
