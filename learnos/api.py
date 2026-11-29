@@ -7,13 +7,14 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import secrets
 import re
 import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from . import ai, ingest, store, teach, voice
 
@@ -27,9 +28,30 @@ MAX_UPLOAD = int(os.environ.get("MAX_UPLOAD_MB", "60")) * 1024 * 1024
 ORIGINS = [o.strip() for o in
            os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 
+APP_TOKEN = os.environ.get("APP_TOKEN", "").strip()
+
 app = FastAPI(title="LearnOS", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_credentials=False,
                    allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def require_token(request, call_next):
+    """With APP_TOKEN set, every API call needs it.
+
+    A deployed tutor is an open wallet otherwise: whoever finds the URL can
+    spend the model quota and write into the database. Health stays open so
+    the platform can probe it, and OPTIONS so CORS preflight still works.
+    """
+    path = request.url.path
+    if (APP_TOKEN
+            and path.startswith("/api/")
+            and path != "/api/health"
+            and request.method != "OPTIONS"):
+        if not secrets.compare_digest(request.headers.get("x-app-token", ""), APP_TOKEN):
+            return JSONResponse({"detail": "Missing or wrong X-App-Token."},
+                                status_code=401)
+    return await call_next(request)
 
 # Single local learner until auth lands; every query is already scoped by it.
 USER = os.environ.get("LEARNOS_USER", "local")

@@ -14,10 +14,13 @@ type Session = {
 };
 
 const API = process.env.LEARNOS_API || "http://127.0.0.1:8800";
+const AUTH: HeadersInit = process.env.APP_TOKEN
+  ? { "x-app-token": process.env.APP_TOKEN }
+  : {};
 
 async function get<T>(path: string): Promise<T | null> {
   try {
-    const r = await fetch(`${API}${path}`, { cache: "no-store" });
+    const r = await fetch(`${API}${path}`, { cache: "no-store", headers: AUTH });
     return r.ok ? ((await r.json()) as T) : null;
   } catch {
     return null;

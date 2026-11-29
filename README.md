@@ -368,8 +368,12 @@ The browser only ever talks to Vercel; Next forwards `/api/*` to Render from
 the server side, so your Groq key and the database are never exposed to the
 page.
 
-**4 · Lock it down.** Back on Render set `ALLOWED_ORIGINS` to your tutor's
-Vercel domain, and put the same `APP_TOKEN` in the Vercel project.
+**4 · Lock it down.** `APP_TOKEN` on Render makes every endpoint except
+`/api/health` require an `X-App-Token` header — without it, whoever finds the
+URL can spend your model quota and write into your database. Put the *same*
+value in the Vercel project, where the proxy at `app/api/[...path]/route.ts`
+attaches it server-side; the browser never sees it. Also set
+`ALLOWED_ORIGINS` to your tutor's Vercel domain.
 
 Free-tier notes: Render sleeps after 15 minutes idle, so the first request
 takes about a minute; uploaded files and generated lesson audio live in `/tmp`

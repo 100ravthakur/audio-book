@@ -20,6 +20,9 @@ def mod(tmp_path, monkeypatch):
     """A fresh database per test."""
     monkeypatch.setenv("LEARNOS_DB", str(tmp_path / "t.db"))
     monkeypatch.setenv("AI_CHAIN", "offline")
+    # A developer's .env may point at a real Atlas cluster. Tests must never
+    # touch it: they would be slow, shared, and could corrupt real progress.
+    monkeypatch.delenv("MONGODB_URI", raising=False)
     from learnos import ai, store, teach
     importlib.reload(store)
     importlib.reload(ai)

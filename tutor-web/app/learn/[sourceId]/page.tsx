@@ -1,6 +1,9 @@
 import Workspace from "@/components/Workspace";
 
 const API = process.env.LEARNOS_API || "http://127.0.0.1:8800";
+const AUTH: HeadersInit = process.env.APP_TOKEN
+  ? { "x-app-token": process.env.APP_TOKEN }
+  : {};
 
 export default async function LearnPage({
   params,
@@ -13,7 +16,7 @@ export default async function LearnPage({
   try {
     const r = await fetch(`${API}/api/learn/start`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({ source_id: sourceId }),
       cache: "no-store",
     });
