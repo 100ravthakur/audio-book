@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Listen from "./Listen";
+import ReadMode from "./ReadMode";
 
 type Msg = { id: string; role: string; action: string | null; content: string;
              concept: string | null };
@@ -38,6 +39,8 @@ export default function Workspace({ initial }: { initial: Opened }) {
   const [showRecap, setShowRecap] = useState(initial.returning);
   const [difficulty, setDifficulty] = useState(initial.session.difficulty);
   const [voice, setVoice] = useState(VOICES[0][0] as string);
+  // Two ways to use a document: have it read, or be taught it.
+  const [howMode, setHowMode] = useState<"read" | "teach">("read");
   const feed = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -121,6 +124,17 @@ export default function Workspace({ initial }: { initial: Opened }) {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+        <div className="card-solid flex items-center gap-1 p-1.5">
+          {([["read", "Read to me"], ["teach", "Teach me"]] as const).map(([m, label]) => (
+            <button key={m} onClick={() => setHowMode(m)}
+              className="rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition"
+              style={howMode === m
+                ? { background: "var(--accent-soft)", color: "var(--accent-deep)", fontWeight: 600 }
+                : { color: "var(--muted)" }}>
+              {label}
+            </button>
+          ))}
+        </div>
         <select
           className="field w-auto py-2 text-[13px]"
           value={voice}
@@ -131,7 +145,8 @@ export default function Workspace({ initial }: { initial: Opened }) {
             <option key={id} value={id}>{`♪ ${name}`}</option>
           ))}
         </select>
-        <div className="card-solid flex items-center gap-1 p-1.5">
+        <div className="card-solid flex items-center gap-1 p-1.5"
+             style={{ display: howMode === "teach" ? undefined : "none" }}>
           {LEVELS.map((l) => (
             <button
               key={l}
@@ -186,7 +201,15 @@ export default function Workspace({ initial }: { initial: Opened }) {
 
         {/* RIGHT — the tutor */}
         <section className="card flex min-h-[64vh] flex-col overflow-hidden">
-          {showRecap && state.recap ? (
+          {howMode === "read" ? (
+            <ReadMode
+              sourceId={state.source.id}
+              voice={voice}
+              startAt={state.session.cursor}
+              onPart={(ord) =>
+                setState((s) => ({ ...s, session: { ...s.session, cursor: ord } }))}
+            />
+          ) : showRecap && state.recap ? (
             <WelcomeBack recap={state.recap} onContinue={teach}
                          onDismiss={() => setShowRecap(false)} />
           ) : (

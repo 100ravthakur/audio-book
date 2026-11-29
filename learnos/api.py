@@ -145,6 +145,17 @@ def chunk(source_id: str, ord_: int) -> dict:
     return c
 
 
+@app.get("/api/sources/{source_id}/parts")
+def parts(source_id: str) -> dict:
+    """Every part of the document in order, for reading straight through."""
+    if not store.get_source(source_id):
+        raise HTTPException(404, "No such source.")
+    chunks = store.get_chunks(source_id)
+    return {"parts": [{"ord": c["ord"], "heading": c["heading"], "text": c["text"]}
+                      for c in chunks],
+            "words": sum(len(c["text"].split()) for c in chunks)}
+
+
 @app.get("/api/sources/{source_id}/search")
 def search(source_id: str, q: str = "") -> dict:
     """Lexical search across the source — free, instant, no embeddings."""
