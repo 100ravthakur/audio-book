@@ -16,7 +16,8 @@ import time
 
 def mask(uri: str) -> str:
     """Never print the password back out."""
-    return re.sub(r"://([^:/@]+):([^@]+)@", r"://\1:«hidden»@", uri)
+    # plain ASCII: Windows consoles mangle fancier quote marks
+    return re.sub(r"://([^:/@]+):([^@]+)@", r"://\1:***@", uri)
 
 
 def explain(exc: Exception, uri: str) -> list[str]:
