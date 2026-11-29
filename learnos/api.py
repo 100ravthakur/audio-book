@@ -55,6 +55,7 @@ def _creds(body: dict) -> dict:
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True, "version": app.version, "ai": ai.available(),
+            "store": store.BACKEND, "voice": voice.available(),
             "stats": store.user_stats(USER)}
 
 

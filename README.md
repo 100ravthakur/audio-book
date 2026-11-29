@@ -323,6 +323,49 @@ your own console - so the app is built not to care:
 A sensible free setup is `EXPLAIN_CHAIN=openai,local` with Groq, which costs
 nothing and never stalls.
 
+### Deploying the tutor
+
+The reader and the tutor are two Render services from this one repo, plus two
+Vercel projects. All free.
+
+**1 · A database that survives a restart.** Render's free disk is wiped on
+every deploy, which would erase the learning memory — the whole point of the
+tutor. Create a free MongoDB Atlas **M0** cluster, add a database user, allow
+access from anywhere (`0.0.0.0/0`, since Render has no fixed IP), and copy the
+connection string with the real password substituted in.
+
+**2 · Render.** New → Blueprint → this repo. It reads `render.yaml` and creates
+both services. On the **learnos** service → Environment, set:
+
+```
+MONGODB_URI    mongodb+srv://user:THEPASSWORD@cluster0.xxxxx.mongodb.net/
+OPENAI_API_KEY gsk_...            # free, console.groq.com/keys
+APP_TOKEN      any random string  # keeps strangers off your quota
+```
+
+Check `https://learnos-xxxx.onrender.com/api/health` reports
+`"store": "mongodb"`. If it says `"sqlite"`, the URI did not take and your
+progress will vanish on the next deploy.
+
+**3 · Vercel.** Add a second project from the same repo with **Root Directory**
+set to `tutor-web`, and one environment variable:
+
+```
+LEARNOS_API    https://learnos-xxxx.onrender.com
+```
+
+The browser only ever talks to Vercel; Next forwards `/api/*` to Render from
+the server side, so your Groq key and the database are never exposed to the
+page.
+
+**4 · Lock it down.** Back on Render set `ALLOWED_ORIGINS` to your tutor's
+Vercel domain, and put the same `APP_TOKEN` in the Vercel project.
+
+Free-tier notes: Render sleeps after 15 minutes idle, so the first request
+takes about a minute; uploaded files and generated lesson audio live in `/tmp`
+and are regenerated on demand, which is why only the database needs to be
+durable.
+
 ### Hardening
 
 | Setting | Why |

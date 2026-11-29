@@ -1,4 +1,6 @@
-# Render blueprint — the Python backend (extraction + narration).
+# Render blueprint — two services from one repo:
+#   audioreader  the reader API (extraction + narration)
+#   learnos      the tutor API (teaching, memory, lesson audio)
 # Render > New > Blueprint > pick this repo, and it reads this file.
 services:
   - type: web
@@ -38,3 +40,46 @@ services:
         sync: false
       - key: OPENAI_MODEL        # e.g. llama-3.3-70b-versatile
         sync: false
+
+  - type: web
+    name: learnos
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn learnos.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      # Learning memory MUST outlive a restart, and the free disk does not.
+      # MongoDB Atlas M0 is free forever: paste its connection string here
+      # (Render dashboard > Environment) or the tutor forgets everything on
+      # every deploy.
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: learnos
+      # Lock to your tutor's Vercel domain once you know it.
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      # Set a value to require X-App-Token and keep strangers off your quota.
+      - key: APP_TOKEN
+        sync: false
+      # Free model. Key from https://console.groq.com/keys
+      - key: AI_CHAIN
+        value: openai,offline
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: OPENAI_MODEL
+        value: openai/gpt-oss-120b
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: AUDIO_DIR
+        value: /tmp/learnos-audio
+      - key: UPLOAD_DIR
+        value: /tmp/learnos-uploads
+      - key: LOG_LEVEL
+        value: INFO

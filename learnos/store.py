@@ -311,3 +311,31 @@ def user_stats(user_id: str) -> dict:
         seconds += r["total_seconds"] or 0
     return {"sources": sources, "sessions": len(rows), "concepts_mastered": mastered,
             "weak_concepts": weak, "study_minutes": round(seconds / 60)}
+
+
+# ---------------------------------------------------------------- backend swap
+#
+# Hosted free tiers hand you an ephemeral disk: a restart wipes a SQLite file
+# and every bit of learning memory with it. Set MONGODB_URI and the same
+# functions are served from MongoDB Atlas instead. Nothing else changes.
+
+if os.environ.get("MONGODB_URI"):
+    from . import store_mongo as _m
+
+    init = _m.init
+    add_source = _m.add_source
+    get_source = _m.get_source
+    list_sources = _m.list_sources
+    get_chunks = _m.get_chunks
+    get_chunk = _m.get_chunk
+    delete_source = _m.delete_source
+    get_or_create_session = _m.get_or_create_session
+    get_session = _m.get_session
+    save_session = _m.save_session
+    list_sessions = _m.list_sessions
+    add_message = _m.add_message
+    get_messages = _m.get_messages
+    user_stats = _m.user_stats
+    BACKEND = "mongodb"
+else:
+    BACKEND = "sqlite"
