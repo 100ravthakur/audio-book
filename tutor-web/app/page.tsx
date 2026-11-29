@@ -67,7 +67,7 @@ uvicorn learnos.api:app --port 8800
           <p className="mt-1 text-sm" style={{ color: "var(--ink-2)" }}>
             {sessions.length
               ? "Pick up where you stopped, or add something new."
-              : "Add your first source and the tutor will start teaching it."}
+              : "Add something and it will be read to you. Ask for an explanation when you want one."}
           </p>
         </div>
         <div className="card-solid flex items-center gap-3 px-4 py-2.5">

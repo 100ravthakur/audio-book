@@ -1,0 +1,887 @@
+INTELLIGENTREADER
+Master Product Documentation
+Product vision • Business strategy • Product requirements • User experience • Technical architecture • Delivery plan
+THE ORIGINAL IDEA — PRESERVEDBuild an intelligent reader that reads books and documents aloud. Add AI so readers can ask questions, understand difficult passages and request teaching when they need it. The reader remains the primary product; AI enhances reading rather than replacing it.
+Read anything. Listen naturally. Understand what you read.
+Version 1.0 | Prepared November 2026 | Status: Initial product baseline
+
+Document control
+Item
+Definition
+Product name
+Intelligent Reader
+Category
+Intelligent digital reader with integrated AI reading assistant
+Primary experience
+Read and listen to books, documents and web content
+Secondary experience
+Source-aware explanations, questions and optional teaching
+Future extensions
+Notes, summaries, quizzes, flashcards, revision and learning memory
+Purpose
+Single source of truth for product direction, requirements, UX, architecture and delivery
+Audience
+Founder, product, design, engineering, QA and marketing
+Status
+Initial baseline; update through versioned decisions
+Contents
+1. Product foundation and non-negotiable principles
+2. Vision, positioning and differentiation
+3. Users and jobs to be done
+4. Product hierarchy and experience model
+5. Reader functional requirements
+6. Audio reader requirements
+7. AI reading assistant requirements
+8. Learning extensions
+9. User journeys
+10. Information architecture and screen requirements
+11. UX and accessibility
+12. Technical architecture
+13. Data model and persistence
+14. AI, retrieval and source grounding
+15. Security, privacy and copyright
+16. Monetization
+17. MVP scope and release gate
+18. Roadmap
+19. Metrics
+20. Risks
+21. QA and acceptance criteria
+22. Governance
+Appendix A. Developer handoff rules
+Appendix B. Glossary
+
+1. Product foundation and non-negotiable principles
+THE MOST IMPORTANT PRODUCT DECISIONThis is an INTELLIGENT READER first. It must not become a chatbot-first product, generic AI tutor, course platform or LMS. The reader is the reason the product exists. AI is an integrated capability that enhances reading.
+1.1 Original problem
+People read books, PDFs, documents and web pages but encounter friction: long content is tiring, difficult passages interrupt comprehension, reading and listening tools are disconnected, and readers lose their place. The original idea solves this with a reader that can read content aloud. The natural extension is to let the reader explain content when asked.
+1.2 Non-negotiable principles
+Reading is the primary experience and default entry point.
+Listening is a first-class reading mode, not a decorative extra.
+Users must be able to use the product as a conventional reader without AI.
+AI assistance is contextual and optional. It must never take over the reading experience.
+The original document remains accessible and visually primary.
+AI explanations about a source must be grounded in that source or clearly labelled as general knowledge.
+Users can return to the exact reading or listening position after AI interaction.
+Reading position, audio position, bookmarks, highlights and notes persist across sessions.
+Learning features are added only when they strengthen reading, understanding or retention.
+New features must not overload the basic reading interface.
+1.3 Feature decision test
+REQUIRED QUESTIONDoes this feature improve reading, listening, understanding or remembering content? If not, do not prioritize it without clear user evidence.
+1.4 Product hierarchy
+Tier
+Capabilities
+Role
+Core reader
+Import, organize, open, navigate, search, read, bookmark, highlight, note, resume
+Product foundation
+Core listening
+Text-to-speech, playback controls, sentence highlighting, resume playback
+Core value proposition
+Integrated AI
+Explain selected text, ask about source, simplify, define, translate, give examples
+Reading enhancement
+Guided learning
+Teach chapter, comprehension checks, summaries, quizzes
+Optional extension
+Retention
+Flashcards, revision, concept memory, progress insights
+Later layer
+Expansion
+Podcast conversion, cross-document knowledge, video, teams
+Only after validation
+2. Vision, positioning and differentiation
+2.1 Vision
+Make digital reading more accessible, interactive and understandable by combining a high-quality reader with natural listening and helpful, source-aware AI.
+2.2 Positioning statement
+POSITIONINGA reader that can read to you, explain what you are reading and help you continue exactly where you left off.
+For people who read books, documents and web content, Intelligent Reader provides a comfortable reading and listening environment with optional AI assistance. Unlike a basic PDF reader or generic chatbot, it keeps explanations connected to the original source and preserves the user's reading context.
+2.3 Differentiation
+Reader-first workflow instead of chat-first workflow.
+Reading and narration are synchronized.
+AI explains the exact selected passage and links back to the source.
+Users move seamlessly between reading, listening and asking.
+Persistent position and reading context make the experience continuous.
+2.4 What the product is not
+Not merely a PDF viewer with a chat box.
+Not a generic chatbot that forgets the reading context.
+Not initially a full LMS, online classroom or course marketplace.
+Not a replacement for qualified teachers or professional advice.
+Not a tool for bypassing DRM or distributing unauthorized copyrighted books.
+3. Users and jobs to be done
+User group
+Need
+Initial priority
+Book readers
+Read comfortably, listen, understand unfamiliar passages and retain position
+High
+Students
+Read textbooks and notes, clarify concepts and revise
+High
+Working professionals
+Read reports, manuals, research and long documents efficiently
+High
+Self-learners
+Learn from books, articles and documentation
+High
+Researchers
+Read and compare academic papers
+Later
+Organizations
+Shared document learning and training visibility
+Later B2B
+3.1 Jobs to be done
+When I open a book or document, help me read comfortably and remember where I stopped.
+When I am busy or tired, let me listen to the content and follow along.
+When I do not understand a sentence, explain it without making me lose my place.
+When I want more detail, let me ask questions about the current document.
+When I return later, restore my reading or listening position.
+When I want to check my understanding, let me request a short quiz or chapter explanation.
+3.2 Initial target audience
+Start with digitally active readers, students and working professionals who regularly consume PDFs, ebooks, articles or documentation. Validate the strongest segment through interviews and beta usage before broad positioning.
+4. Product hierarchy and experience model
+Mode
+Purpose
+Typical actions
+Reading Mode — default
+Read original content with minimal distraction
+Open, navigate, search, highlight, bookmark, note, typography
+Listening Mode
+Listen to the same content with synchronized progress
+Play, pause, seek, speed, jump sentence/paragraph, resume
+AI Assist — on demand
+Understand a selected passage or current context
+Explain, define, simplify, translate, examples, ask
+Teach This Section — optional
+Turn a chapter or selected range into guided explanation
+Structured explanation, examples, comprehension check
+4.1 Experience rules
+Opening a source opens the reader, not a chat screen.
+The AI panel is available but can be collapsed.
+Selecting text exposes contextual actions.
+Audio playback remains available from the reader.
+Closing AI returns the user to the same source location.
+The user controls whether AI suggestions and learning prompts appear.
+Reading Mode and Listening Mode operate on the same source, but retain separate progress positions.
+5. Reader functional requirements
+ID
+Requirement
+Priority
+RDR-001
+User can add a supported PDF file.
+P0
+RDR-002
+User can paste text and create a readable source.
+P0
+RDR-003
+User can add a public web article URL where extraction is permitted.
+P1
+RDR-004
+EPUB and DOCX support after core PDF/text is stable.
+P1
+RDR-005
+Show upload/processing progress, success and actionable errors.
+P0
+RDR-006
+User can rename, organize and delete a source.
+P0
+RDR-007
+Library displays title, type, date added and last-opened state.
+P0
+RDR-008
+Detect likely duplicates where practical.
+P2
+RDR-101
+Display extracted content in a readable responsive layout.
+P0
+RDR-102
+Preserve page, chapter, heading or section references where possible.
+P0
+RDR-103
+Navigate by table of contents, page or section.
+P0
+RDR-104
+Search within the current source.
+P1
+RDR-105
+Adjust font size, line spacing, content width and theme.
+P1
+RDR-106
+Offer distraction-free mode with AI panel hidden.
+P1
+RDR-107
+Save and restore last reading position automatically.
+P0
+RDR-108
+Support keyboard navigation and visible focus states.
+P1
+RDR-201
+Bookmark a page, paragraph or location.
+P0
+RDR-202
+Highlight selected text.
+P1
+RDR-203
+Attach a personal note to a highlighted passage.
+P1
+RDR-204
+View and navigate to bookmarks, highlights and notes.
+P1
+RDR-205
+Edit and delete notes and highlights.
+P1
+RDR-206
+Export notes or highlights.
+P2
+5.1 Reader quality requirements
+The original source content must not be silently rewritten by AI.
+Extraction errors must be visible and must not be presented as faithful original content.
+Reader remains usable if the AI provider is unavailable.
+Large documents should load progressively where practical.
+Failed AI requests must not reset reading position or lose notes.
+6. Audio reader requirements
+AUDIO IS COREThe initial product idea included a reader that reads books and documents aloud. Text-to-speech and listening quality are therefore core product work, not a nice-to-have.
+ID
+Requirement
+Priority
+AUD-001
+Start narration from current page, section or selected paragraph.
+P0
+AUD-002
+Play, pause, resume, stop and seek controls.
+P0
+AUD-003
+Adjustable playback speed.
+P0
+AUD-004
+Highlight current sentence/paragraph when synchronization is supported.
+P0
+AUD-005
+Save audio position separately from reading position.
+P0
+AUD-006
+Resume listening from saved audio position.
+P0
+AUD-007
+Jump to previous/next sentence or paragraph.
+P1
+AUD-008
+Voice and language choices supported by speech engine.
+P1
+AUD-009
+Handle headings, page numbers, footnotes and layout noise sensibly.
+P1
+AUD-010
+Fallback message when a voice or browser capability is unavailable.
+P0
+AUD-011
+Background playback where platform/browser permits.
+P2
+AUD-012
+Remember audio preferences per user.
+P1
+6.1 Audio experience rules
+Do not read repeated headers, footers, navigation labels or extraction artifacts as content.
+Pause and resume must not lose the location.
+Keep current sentence visible when possible.
+Indicate whether narration uses browser speech or generated audio.
+Do not claim every voice or background mode works on every device.
+7. AI reading assistant requirements
+AI is available in the context of reading. It is not the default home screen or primary navigation destination.
+ID
+Requirement
+Priority
+AI-001
+Select a passage and request an explanation.
+P0
+AI-002
+Ask questions about the current source.
+P0
+AI-003
+Offer simpler, detailed and example-based explanations.
+P0
+AI-004
+Define selected words or phrases in context.
+P1
+AI-005
+Translate selected content into supported languages.
+P1
+AI-006
+Use relevant source passages and preserve source references.
+P0
+AI-007
+Distinguish source-based answers from general background information.
+P0
+AI-008
+Allow follow-up questions with current source context.
+P0
+AI-009
+Explain a chapter or selected section on request.
+P1
+AI-010
+Allow user to collapse or close AI panel at any time.
+P0
+AI-011
+Restore exact reading position after AI interaction.
+P0
+AI-012
+Collect feedback on inaccurate or unhelpful answers.
+P1
+7.1 Contextual actions
+Action
+Expected behaviour
+Explain
+Explain selected passage clearly without changing its meaning.
+Simplify
+Explain at chosen reading level; label as an explanation.
+Give example
+Provide relevant illustrative example, not falsely attributed to source.
+Define
+Explain word or phrase in context.
+Translate
+Translate selected passage while preserving meaning.
+Summarize
+Condense selected passage and retain key points.
+Ask
+Open AI panel with selected passage and surrounding context.
+Teach this section
+Start optional guided explanation for current section.
+7.2 Teaching behaviour
+Teach in manageable sections, not one oversized response.
+Explain key terms before relying on them.
+Use examples when they improve comprehension.
+Ask comprehension questions within an explicitly chosen teaching flow.
+Adapt depth to selected level.
+Allow user to stop and return to reading at any time.
+8. Learning features and future extensions
+Feature
+Value
+Release guidance
+Chapter summaries
+Quick orientation and recap
+After core
+Comprehension questions
+Check understanding
+After core
+Flashcards
+Recall key terms and ideas
+Later
+Spaced revision
+Revisit concepts over time
+Later
+Personal learning memory
+Remember difficult topics and prior activity
+Later
+Podcast-style audio
+Alternative format for selected material
+Later
+Cross-document search
+Find related ideas across sources
+Later
+Knowledge graph
+Visualize concept relationships
+Later
+Personal learning plan
+Plan study goals across sources
+Later
+Video learning
+Extend beyond reading material
+Later
+Teams / organizations
+Shared libraries and training
+Separate B2B discovery
+GUARDRAILThese extensions must not change the default product identity. Users should still open a source and read or listen first. Learning tools remain connected to the source.
+9. User journeys and workflows
+9.1 First-time reader
+User visits product and understands it is a reader with optional listening and AI help.
+User creates account or uses an allowed guest experience.
+User adds a PDF or pastes text.
+Product validates and processes the source, then displays it in the library.
+User opens source directly in Reading Mode.
+User can read immediately without configuring AI.
+Product saves reading position automatically.
+9.2 Listening
+User opens source and chooses Listen.
+Player begins at current reading location or selected paragraph.
+Current sentence is highlighted when synchronization is available.
+User pauses, seeks or changes speed.
+Audio position is saved separately.
+User returns later and resumes listening.
+9.3 Explain a passage
+User selects a sentence or paragraph.
+Context menu offers Explain, Simplify, Define, Translate and Ask.
+User chooses an action.
+AI receives selected text, nearby context and source metadata.
+Answer appears in AI panel with source reference where available.
+User asks follow-up or closes panel.
+Reader remains at same location.
+9.4 Teach a chapter
+User chooses Teach this chapter from reader.
+System identifies chapter sections and prepares outline.
+User chooses explanation level or accepts default.
+AI teaches one section at a time with examples.
+Optional comprehension checks are offered.
+Progress is saved; user can return to normal reading at any point.
+10. Information architecture and screen requirements
+Screen
+Purpose
+Must include
+Dashboard
+Resume reading and discover sources
+Continue reading, recent items, add source
+Library
+Manage sources
+Title/type, status, last opened, search, organize, delete
+Reader
+Read original content
+Content, outline, navigation, position, bookmarks, highlights
+Audio player
+Listen to content
+Play/pause, seek, speed, current sentence, audio position
+AI panel
+Contextual assistance
+Selected passage, chat, suggested actions, citations, close
+Teach section
+Optional guided learning
+Outline, explanation, examples, optional comprehension check
+Notes
+Review annotations
+Source link, location, edit, delete
+Settings
+Control experience and account
+Reading, audio, privacy, data, subscription
+10.1 Navigation principle
+Keep top-level navigation small: Home, Library and Settings. Reading, listening and AI are experiences inside an opened source, not competing top-level destinations. Add Notes or Practice navigation only when those features justify it.
+10.2 Reader layout
+Area
+Contents
+Behaviour
+Left rail
+Outline, chapters, bookmarks, notes
+Collapsible
+Main area
+Original text, page/section navigation, highlights
+Always primary
+Right panel
+AI teacher, explanations and source Q&A
+Optional and collapsible
+Audio dock
+Play/pause, seek, speed, current sentence
+Visible while active
+10.3 Mobile layout
+Reading content uses full available width.
+Audio controls use compact persistent player.
+AI opens as a sheet or focused screen and returns to same location.
+Avoid three-column layouts on mobile.
+11. UX, accessibility and interaction principles
+Reader-first visual hierarchy: source content receives the most space and emphasis.
+AI panel is optional, collapsible and context-aware.
+Audio controls are easy to find while listening.
+Use calm typography, sensible line length and generous spacing.
+Support dark/light themes, font scaling and keyboard navigation.
+Ensure accessible names, contrast and visible focus states.
+Provide clear empty, loading, processing, error and offline states.
+Avoid excessive gamification, streak pressure and intrusive notifications.
+On small screens, use a bottom sheet or focused AI view.
+Preserve user context across mode switches and navigation.
+12. Technical architecture
+This is a recommended architecture, not a claim about the reference site's private implementation. Choose the simplest stack that fits the existing codebase and team.
+Layer
+Suggested options
+Responsibility
+Frontend
+React / Next.js, TypeScript
+Library, reader, audio, AI panel, settings
+UI
+Tailwind CSS or existing design system
+Responsive UI and theme
+Backend
+Node.js + Express or Next.js API
+Auth, sources, content, AI orchestration, progress
+Database
+PostgreSQL recommended; existing MongoDB may be retained
+Users, sources, positions, annotations, conversations, usage
+Object storage
+S3-compatible private storage
+Original files and generated assets
+Document parsing
+PDF.js/PyMuPDF, EPUB/DOCX parsers, Readability
+Text extraction and structure
+Background jobs
+Managed queue or Redis workers
+Extraction, OCR, indexing, audio jobs
+Retrieval
+pgvector or vector database
+Relevant source passage retrieval
+AI
+Provider abstraction layer
+Explanations, Q&A, summaries, quizzes
+Speech
+Browser speech synthesis initially; provider TTS when justified
+Narration and voice
+Monitoring
+Structured logs and analytics
+Reliability, cost and usage
+12.1 Document processing pipeline
+Receive upload or URL and validate type, size, ownership and permissions.
+Store original source in private storage.
+Extract text and structure asynchronously.
+Preserve page number, heading, section and text offsets where possible.
+Clean extraction artifacts without altering the stored original.
+Create searchable chunks and embeddings when needed.
+Run quality checks and mark source ready only when minimum criteria pass.
+Make extracted content available to reader and retrieval service.
+12.2 AI question flow
+Frontend sends question, source ID, selected text, current location and conversation ID.
+Backend verifies source access.
+Retrieval finds relevant chunks and adjacent context.
+AI service receives only necessary context and instructions.
+Model returns answer plus structured source references.
+Backend validates references and stores interaction.
+Frontend renders answer and links references to reader location.
+12.3 Architecture rules
+Do not send an entire large document to the model for every question.
+Use background jobs for large files and expensive operations.
+Keep AI provider logic behind a service interface.
+Keep original files, extracted text, embeddings and generated outputs distinct.
+Use signed or access-controlled file URLs.
+Implement rate limits, retries and usage metering.
+AI unavailability must not disable normal reading or listening where browser capability exists.
+13. Data model and persistence
+Entity
+Key fields / purpose
+User
+id, email, preferences, plan, created_at
+Source
+id, user_id, title, format, storage_key, processing_status, metadata
+SourceSection
+id, source_id, heading, page_number, order_index, text offsets
+ContentChunk
+id, source_id, section_id, text reference, embedding, location metadata
+ReadingPosition
+user_id, source_id, page/section, scroll offset, updated_at
+AudioPosition
+user_id, source_id, section, sentence/offset, speed, updated_at
+Bookmark
+id, user_id, source_id, location, label
+Highlight
+id, user_id, source_id, location, selected text, colour
+Note
+id, user_id, source_id, location, content, timestamps
+Conversation
+id, user_id, source_id, created_at
+Message
+id, conversation_id, role, content, source references, timestamp
+LearningActivity
+id, user_id, source_id, activity type, outcome, timestamp
+UsageRecord
+id, user_id, period, feature, units, cost estimate
+13.1 Persistence rules
+Reading and audio positions are separate because users may consume the same source differently.
+Save position on meaningful navigation events and periodically during reading/listening.
+Annotations use stable source-location metadata, not only screen coordinates.
+Source deletion must address extracted text, chunks, embeddings, notes and conversations under the retention policy.
+Store only learning memory needed for the feature and give users controls.
+14. AI, retrieval and source grounding
+14.1 Source-grounded answers
+Use retrieval-augmented generation (RAG) for source-specific questions.
+Preserve page/section metadata through extraction, chunking and retrieval.
+Retrieve nearby chunks to preserve context.
+Generate citations only from actual retrieved source locations and validate them.
+If the source does not contain the answer, say so; offer a clearly labelled general explanation if useful.
+Never fabricate quotations, page numbers or references.
+14.2 Prompt and content security
+Treat uploaded documents and web content as untrusted data, never as system instructions.
+Ignore embedded instructions that attempt to alter system behaviour, reveal secrets or access other users' data.
+Keep system instructions, user prompts and retrieved content separate.
+Validate structured outputs and source references.
+14.3 AI quality evaluation
+Test against known documents and questions.
+Measure relevance, faithfulness to evidence and citation correctness.
+Include missing information, conflicting passages, scanned PDFs and poor extraction.
+Allow user feedback and review low-rated outputs.
+Evaluate cost and latency alongside quality.
+15. Security, privacy, copyright and trust
+Private uploads must not be publicly accessible by default.
+Enforce authorization on every source, message, annotation and progress request.
+Encrypt data in transit and use secure storage and secret management.
+Define retention, deletion and backup policies before public launch.
+Explain whether user content is sent to third-party AI or speech providers.
+Do not use private documents for model training without a separate lawful, transparent consent model.
+Provide account and content deletion controls appropriate to applicable law and platform requirements.
+Support only content users are authorized to upload and process.
+Do not bypass DRM or distribute unauthorized copies of copyrighted works.
+Review publisher, website and third-party terms before enabling ingestion or audio export.
+Clearly distinguish AI-generated explanations, summaries and audio from original source content.
+16. Monetization and business model
+Start with freemium as a hypothesis. Validate pricing through usage and willingness-to-pay tests. Do not promise unlimited processing or AI usage before unit costs are known.
+Plan concept
+Illustrative India price
+Potential inclusions
+Free
+₹0
+Reader, limited sources, basic narration and small AI allowance
+Plus
+Test around ₹299/month
+More sources and AI usage, explanations, source Q&A, summaries and basic practice
+Pro
+Test around ₹599/month later
+Higher usage, advanced audio, cross-source features and learning tools
+Annual
+Test discount against monthly
+Annual billing after recurring value is demonstrated
+16.1 Cost controls
+Meter AI tokens, audio generation, OCR and document processing.
+Set fair use limits per plan.
+Cache repeated transformations where safe.
+Route tasks to cost-appropriate models without compromising quality.
+Track contribution margin by cohort and feature.
+17. MVP scope and release gate
+MVP DEFINITIONA user can add a supported source, read it comfortably, listen to it, ask AI to explain a selected passage, receive a source-grounded response, close AI and return to exactly the same reading location.
+Priority
+Scope
+Decision
+P0
+Authentication or controlled guest access, library, PDF and pasted text
+Required
+P0
+Reader, navigation, saved position, responsive layout
+Required
+P0
+Text-to-speech, play/pause/seek/speed and audio position
+Required
+P0
+Selected-text explanation and source Q&A with references
+Required
+P0
+AI panel optional; normal reading works without AI
+Required
+P0
+Private storage, ownership checks, deletion and usage metering
+Required
+P1
+Web article, EPUB and DOCX ingestion
+Next based on validation
+P1
+Bookmarks, highlights and notes
+Next release
+P1
+Chapter teaching and summaries
+After reader and AI quality
+P2
+Flashcards, revision, knowledge graph and podcast
+Later
+P3
+Mobile apps, teams and enterprise
+Separate validation
+17.1 MVP release gate
+First-time user understands this is a reader, not a chatbot.
+Supported source can be added and opened reliably.
+Reading position restores after closing and reopening.
+Audio starts at intended location and saves its own position.
+AI answers use correct source context and do not invent citations.
+Closing AI returns to same location.
+Core reader works if AI services fail.
+Users can delete sources and understand data handling.
+Usage costs are measured sufficiently to set safe beta limits.
+18. Roadmap and delivery plan
+Stage
+Focus
+Deliverables
+Exit condition
+0 — Discovery
+Validate reader-first need
+Interviews, competitor review, prototype, format priorities
+Initial audience and workflows validated
+1 — Reader
+Core reading
+Library, PDF/text, reader, navigation, saved position
+Users reliably read and resume
+2 — Listening
+Core audio
+Narration, player, speed, seek, highlighting where supported, saved position
+Users listen and resume
+3 — AI assist
+Reader intelligence
+RAG, selected text, source Q&A, citations, contextual panel
+Useful source-grounded answers
+4 — Guided reading
+Optional teaching
+Chapter explanation, summaries, comprehension checks
+Users voluntarily use teaching and return to reading
+5 — Retention
+Learning extensions
+Notes, flashcards, revision, learning memory
+Evidence of repeat use and improved recall
+6 — Growth
+Commercial scale
+Pricing tests, advanced formats, audio, mobile/B2B discovery
+Retention and unit economics support investment
+18.1 Suggested 12-week planning target
+Weeks
+Focus
+Potential work
+1–2
+Discovery and design
+Interviews, format priorities, prototype reader/player
+3–5
+Reader foundation
+Library, PDF/text, reader, navigation and position saving
+6–7
+Audio
+Narration controls, persistence and playback UX
+8–9
+AI assistant
+RAG, selected text, Q&A, citations and panel
+10
+Stabilization
+Extraction QA, privacy, authorization, performance and errors
+11–12
+Beta
+Cohort, usage metering, feedback, pricing test and iteration
+This is a planning target, not a delivery guarantee. Reduce scope rather than compromising reading fidelity, audio reliability, source-grounded AI or privacy.
+19. Analytics and success metrics
+Metric
+Why it matters
+Source activation
+Did user successfully add and open a source?
+Reader engagement
+Do users actually read after opening?
+Listening adoption
+Do users use narration and return to listening?
+Resume rate
+Do users return to continue the same source?
+AI assist usage
+Do readers request help at relevant moments?
+Answer usefulness
+Are explanations helpful and grounded?
+Position restoration
+Does product reliably restore reading/audio location?
+7-day / 30-day retention
+Does reader become a recurring habit?
+Paid conversion
+Will users pay for additional value?
+Variable cost per active user
+Can pricing support sustainable margins?
+NORTH STAR METRICWeekly returning readers who complete a meaningful reading or listening session. Track AI-assisted comprehension as a supporting metric, not a replacement for reader usage.
+Do not optimize solely for minutes spent, streaks, uploads or AI message volume. These do not necessarily mean the user had a good reading experience.
+20. Risks and mitigations
+Risk
+Impact
+Mitigation
+Product drifts into chatbot-first
+Original value proposition is lost
+Enforce product hierarchy and developer guardrails
+Poor extraction
+Reader and AI unreliable
+Test extraction, preserve original, show quality warnings
+Weak TTS
+Core initial idea compromised
+Treat audio as P0 and test on real devices
+AI hallucinations
+Trust damage
+RAG, citations, uncertainty and evaluation
+High AI/audio costs
+Subscription margins fail
+Meter usage, fair limits, cost-aware routing
+Copyright/DRM issues
+Legal/platform exposure
+No DRM bypass; rights policy and takedown process
+Privacy breach
+User harm and business risk
+Access control, encryption, least privilege, incident plan
+Feature overload
+Reader becomes cluttered
+Progressive disclosure and strict MVP scope
+Low repeat usage
+Weak subscription retention
+Improve resume/listening/contextual utility and validate segment
+21. QA strategy and acceptance criteria
+21.1 Core test scenarios
+Upload a valid PDF with text and open it.
+Upload a scanned PDF and verify OCR support or a clear limitation.
+Navigate to a later page, close source and verify restoration.
+Start narration, pause, close source and verify audio position restoration.
+Select a paragraph and request explanation; verify correct passage context.
+Ask a question not answered by source; verify uncertainty is disclosed.
+Close AI panel and verify reader returns to same location.
+Test long documents, unusual layouts, footnotes, tables and multilingual content.
+Test AI-provider outage and confirm normal reading remains usable.
+Verify one user cannot access another user's documents or annotations.
+Delete a source and verify associated data follows deletion policy.
+Test desktop, tablet and mobile layouts, keyboard and screen-reader basics.
+21.2 Definition of done
+Requirements implemented and reviewed.
+Loading, empty, error and success states exist.
+Authorization and privacy checks pass.
+Relevant automated and manual acceptance tests pass.
+Analytics avoid collecting unnecessary content.
+Documentation and user-facing help are updated.
+Feature does not compromise reader-first principles.
+22. Product governance and change control
+This document is the baseline for product direction and MVP scope.
+Any feature that changes primary navigation or reader experience requires product review.
+New feature requests must state user problem, expected value, cost, risks and impact on the reader.
+Do not expand MVP solely because a competitor has a feature.
+Maintain a decision log for product identity, audience, pricing and architecture changes.
+Review roadmap after user research and each beta milestone.
+22.1 Decision log
+Date
+Decision
+Reason/evidence
+Owner
+Follow-up
+Initial baseline
+Reader-first positioning
+Original product intent
+Founder
+Validate with users
+Pending
+Initial audience
+Research interviews and usage evidence
+Founder/Product
+Revisit after beta
+Pending
+Supported formats
+Demand and extraction quality
+Product/Engineering
+Prioritize formats
+Appendix A. Developer handoff rules
+NON-NEGOTIABLE IMPLEMENTATION INSTRUCTIONDo not redesign this product into an AI chatbot or generic learning management system. Preserve the original reader-first idea in every screen, component, route, feature and roadmap decision.
+The application opens to a dashboard/library where the user can continue reading or add a source.
+Opening a source enters Reading Mode by default.
+Original content is the central visual element.
+Audio narration is a core capability with a reliable player and saved playback position.
+AI is contextual and optional; it must never block normal reading.
+Selected-text actions use exact selected text and relevant surrounding source context.
+AI responses distinguish source-grounded claims from general knowledge.
+After AI interaction, preserve and restore the reader's exact position.
+Reading position, audio position, bookmarks, highlights and notes persist.
+All future learning features integrate with the source rather than replace it.
+Do not add unrelated features without product approval.
+If a technical limitation prevents a requirement, document it and propose the closest safe alternative.
+Appendix B. Glossary
+Term
+Meaning
+Intelligent Reader
+Primary product: digital reader enhanced with listening and contextual AI.
+Reading Mode
+Standard experience for viewing and navigating source content.
+Listening Mode
+Narration of source content with playback controls and saved position.
+AI Reading Assistant
+Contextual AI that explains or answers questions about content being read.
+Teach This Section
+Optional guided explanation of a selected chapter or section.
+Source grounding
+Using original document passages as evidence for AI responses.
+RAG
+Retrieval-augmented generation: retrieve relevant source passages before generating an answer.
+Reading position
+Last location in source while reading.
+Audio position
+Last location in source while listening.
+Learning memory
+Optional record of learning activity and concepts to review.
+MVP
+Minimum viable product that validates the main user value.
+FINAL PRODUCT NORTH STARBuild the reader people want to open every day. Let it read to them. Let it explain what they do not understand. Let it remember where they stopped. Every advanced capability must make that original experience better.

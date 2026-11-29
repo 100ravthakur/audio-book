@@ -59,9 +59,9 @@ export default function Sidebar() {
             className="grid h-10 w-10 place-items-center rounded-[13px] text-lg font-bold text-white"
             style={{ background: "linear-gradient(135deg,#eb9a6d,#c9663a)" }}
           >
-            L
+            Y
           </div>
-          <span className="text-[17px] font-bold tracking-tight">LearnOS</span>
+          <span className="text-[17px] font-bold tracking-tight">Your Voice</span>
         </div>
 
         <p className="eyebrow mb-2 px-2">Main Menu</p>

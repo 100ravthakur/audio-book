@@ -26,7 +26,7 @@ export default function AddSource() {
 
   return (
     <section className="card p-5 md:p-7">
-      <h2 className="text-lg font-bold">Add something to learn</h2>
+      <h2 className="text-lg font-bold">Add something to read</h2>
       <p className="mt-1 text-[13px]" style={{ color: "var(--ink-2)" }}>
         A link, a PDF, an EPUB, or text you paste.
       </p>

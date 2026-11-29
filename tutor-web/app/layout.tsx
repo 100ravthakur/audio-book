@@ -3,8 +3,9 @@ import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 
 export const metadata: Metadata = {
-  title: "LearnOS — your personal tutor",
-  description: "Upload anything. Get taught it. Pick up exactly where you stopped.",
+  title: "Your Voice — read, listen, understand",
+  description:
+    "Read anything. Listen to it naturally. Ask when a passage does not land.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
