@@ -26,6 +26,24 @@ def _reader_load():
         return None
 
 
+_GENERIC = re.compile(r"^(pages?\s*[\d\s\-–]+|part\s*\d+|section\s*\d+|chapter\s*\d+)$", re.I)
+
+
+def _label(text: str, limit: int = 58) -> str:
+    """A short, human label taken from the part's own opening.
+
+    A PDF with no table of contents gives every chunk the same name — eight
+    rows all reading "Pages 1-11" is a useless outline — so when the heading
+    says nothing, name the part after what it actually starts with.
+    """
+    first = next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+    first = re.sub(r"\s+", " ", first)
+    # A question or a numbered item makes the best label there is.
+    m = re.match(r"^(?:Q?\s*\d{1,3}[.)]\s*)?(.{10,%d}?[?.])\s" % limit, first)
+    snippet = (m.group(1) if m else first)[:limit].strip(" .,:;-")
+    return snippet or "Untitled part"
+
+
 def _split_long(text: str, heading: str | None) -> list[dict]:
     paras = [p.strip() for p in re.split(r"\n{2,}", text) if p.strip()]
     out, buf, n = [], [], 0
@@ -41,7 +59,17 @@ def _split_long(text: str, heading: str | None) -> list[dict]:
             buf, n = [], 0
     if buf:
         out.append({"heading": heading, "text": "\n\n".join(buf)})
-    return out or [{"heading": heading, "text": text}]
+    if not out:
+        out = [{"heading": heading, "text": text}]
+
+    # Give every part a label you could navigate by.
+    useless = not heading or bool(_GENERIC.match(heading.strip()))
+    for i, part in enumerate(out, 1):
+        if useless:
+            part["heading"] = _label(part["text"])
+        elif len(out) > 1:
+            part["heading"] = f"{heading} · {i} of {len(out)}"
+    return out
 
 
 def from_text(text: str, title: str = "Pasted text") -> tuple[str, str, list[dict]]:

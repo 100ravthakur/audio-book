@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DeleteSource from "@/components/DeleteSource";
 import { apiGet, ago, KIND_ICON } from "@/lib/api";
 
 type Source = {
@@ -50,9 +51,9 @@ export default async function Library() {
         <section className="card p-5 md:p-7">
           <ul className="flex flex-col gap-3">
             {sources.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className="card-solid flex items-center gap-2 p-4 transition hover:-translate-y-px">
                 <Link href={`/learn/${s.id}`}
-                      className="card-solid flex items-center gap-4 p-4 transition hover:-translate-y-px">
+                      className="flex min-w-0 flex-1 items-center gap-4">
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] text-base"
                        style={{ background: "var(--accent-soft)", color: "var(--accent-deep)" }}>
                     {KIND_ICON[s.kind] || "▤"}
@@ -73,6 +74,7 @@ export default async function Library() {
                     {s.progress ? `${s.progress}%` : "not started"}
                   </span>
                 </Link>
+                <DeleteSource id={s.id} title={s.title} />
               </li>
             ))}
           </ul>
