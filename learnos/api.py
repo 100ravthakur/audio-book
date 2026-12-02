@@ -16,7 +16,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import ai, ingest, store, teach, voice
+from . import ai, ingest, interview, store, teach, voice
 
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper(),
                     format="%(asctime)s %(levelname)-7s %(name)s  %(message)s")
@@ -143,6 +143,28 @@ def chunk(source_id: str, ord_: int) -> dict:
     if not c:
         raise HTTPException(404, "No such passage.")
     return c
+
+
+@app.post("/api/interview/questions")
+async def interview_questions(body: dict) -> dict:
+    """The questions in one part, with the document's own answers."""
+    try:
+        return await asyncio.to_thread(
+            interview.questions_for, body.get("source_id", ""),
+            int(body.get("ord") or 0), _creds(body))
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(502, ai.redact(exc)) from exc
+
+
+@app.post("/api/interview/score")
+async def interview_score(body: dict) -> dict:
+    """Mark a spoken answer against the model answer."""
+    return await asyncio.to_thread(
+        interview.score, (body.get("question") or "").strip(),
+        (body.get("model_answer") or "").strip(),
+        (body.get("answer") or "").strip(), _creds(body))
 
 
 @app.get("/api/sources/{source_id}/parts")

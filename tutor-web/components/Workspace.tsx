@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Listen from "./Listen";
 import ReadMode from "./ReadMode";
+import Interview from "./Interview";
 
 type Msg = { id: string; role: string; action: string | null; content: string;
              concept: string | null };
@@ -40,7 +41,7 @@ export default function Workspace({ initial }: { initial: Opened }) {
   const [difficulty, setDifficulty] = useState(initial.session.difficulty);
   const [voice, setVoice] = useState(VOICES[0][0] as string);
   // Two ways to use a document: have it read, or be taught it.
-  const [howMode, setHowMode] = useState<"read" | "teach">("read");
+  const [howMode, setHowMode] = useState<"read" | "teach" | "interview">("read");
   const feed = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -125,7 +126,7 @@ export default function Workspace({ initial }: { initial: Opened }) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
         <div className="card-solid flex items-center gap-1 p-1.5">
-          {([["read", "Read to me"], ["teach", "Teach me"]] as const).map(([m, label]) => (
+          {([["read", "Read to me"], ["teach", "Teach me"], ["interview", "Interview me"]] as const).map(([m, label]) => (
             <button key={m} onClick={() => setHowMode(m)}
               className="rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition"
               style={howMode === m
@@ -201,7 +202,13 @@ export default function Workspace({ initial }: { initial: Opened }) {
 
         {/* RIGHT — the tutor */}
         <section className="card flex min-h-[64vh] flex-col overflow-hidden">
-          {howMode === "read" ? (
+          {howMode === "interview" ? (
+            <Interview
+              sourceId={state.source.id}
+              ord={state.session.cursor}
+              voice={voice}
+            />
+          ) : howMode === "read" ? (
             <ReadMode
               sourceId={state.source.id}
               voice={voice}
