@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import Listen from "./Listen";
 import ReadMode from "./ReadMode";
 import Interview from "./Interview";
+import GoToPage from "./GoToPage";
 
 type Msg = { id: string; role: string; action: string | null; content: string;
              concept: string | null };
-type Outline = { ord: number; heading: string | null; done: boolean };
+type Outline = { ord: number; heading: string | null; page: number | null; done: boolean };
 type Recap = {
   title: string; position: number; total: number; completed: string[]; weak: string[];
   last_concept: string | null; last_explanation: string | null;
@@ -176,6 +177,8 @@ export default function Workspace({ initial }: { initial: Opened }) {
             {state.session.cursor} of {state.total} parts
           </p>
 
+          <GoToPage outline={state.outline} onGo={(ord) => jump(ord)} />
+
           <p className="eyebrow mb-2 mt-6">Outline</p>
           <ul className="flex max-h-[46vh] flex-col gap-0.5 overflow-y-auto pr-1">
             {state.outline.map((o) => (
@@ -191,9 +194,15 @@ export default function Workspace({ initial }: { initial: Opened }) {
                   <span className="mt-[3px] w-3 shrink-0 text-[10px]">
                     {o.done ? "✓" : "○"}
                   </span>
-                  <span className="line-clamp-2">
+                  <span className="line-clamp-2 flex-1">
                     {o.heading || `Part ${o.ord + 1}`}
                   </span>
+                  {o.page != null && (
+                    <span className="shrink-0 text-[11px] tabular-nums"
+                          style={{ color: "var(--muted)" }}>
+                      {o.page}
+                    </span>
+                  )}
                 </button>
               </li>
             ))}

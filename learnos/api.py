@@ -173,9 +173,12 @@ def parts(source_id: str) -> dict:
     if not store.get_source(source_id):
         raise HTTPException(404, "No such source.")
     chunks = store.get_chunks(source_id)
-    return {"parts": [{"ord": c["ord"], "heading": c["heading"], "text": c["text"]}
-                      for c in chunks],
-            "words": sum(len(c["text"].split()) for c in chunks)}
+    pages = [c["page"] for c in chunks if c["page"]]
+    return {"parts": [{"ord": c["ord"], "heading": c["heading"],
+                       "page": c["page"], "text": c["text"]} for c in chunks],
+            "words": sum(len(c["text"].split()) for c in chunks),
+            "first_page": min(pages) if pages else None,
+            "last_page": max(pages) if pages else None}
 
 
 @app.get("/api/sources/{source_id}/search")

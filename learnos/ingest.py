@@ -87,8 +87,80 @@ def from_text(text: str, title: str = "Pasted text") -> tuple[str, str, list[dic
     return "text", title, chunks
 
 
+def from_pdf_pages(path: Path, title: str | None = None
+                   ) -> tuple[str, str, list[dict]] | None:
+    """Read a PDF page by page so every chunk knows the page it came from.
+
+    Going through the reader's section logic loses that, and without a page
+    number you cannot open a book where you left your thumb. Chunks never
+    straddle more than they must: each one records the page it starts on and
+    the page it ends on.
+    """
+    try:
+        import pymupdf as fitz
+    except ImportError:
+        try:
+            import fitz
+        except ImportError:
+            return None
+
+    from audioreader.model import clean
+
+    try:
+        pdf = fitz.open(path)
+    except Exception:
+        return None
+
+    name = ((pdf.metadata or {}).get("title") or "").strip() or path.stem
+    pages = [(i + 1, clean(pdf.load_page(i).get_text("text")))
+             for i in range(pdf.page_count)]
+    total = pdf.page_count
+    pdf.close()
+
+    chunks: list[dict] = []
+    buf: list[str] = []
+    words = 0
+    first = last = 1
+    for number, text in pages:
+        if not text.strip():
+            continue
+        if not buf:
+            first = number
+        buf.append(text)
+        last = number
+        words += len(text.split())
+        if words >= TARGET_WORDS:
+            chunks.append({"text": "\n\n".join(buf), "page": first,
+                           "end_page": last, "heading": None})
+            buf, words = [], 0
+    if buf:
+        chunks.append({"text": "\n\n".join(buf), "page": first,
+                       "end_page": last, "heading": None})
+
+    if not chunks:
+        return None
+
+    # A page's worth of text can still be long; split it but keep the page.
+    out: list[dict] = []
+    for c in chunks:
+        for part in _split_long(c["text"], None):
+            label = part["heading"]
+            span = (f"p. {c['page']}" if c["page"] == c["end_page"]
+                    else f"pp. {c['page']}–{c['end_page']}")
+            out.append({"heading": f"{span} · {label}" if label else span,
+                        "text": part["text"], "page": c["page"]})
+    return "pdf", (title or name), out
+
+
 def from_source(source: str, title: str | None = None) -> tuple[str, str, list[dict]]:
     """`source` is a URL or a path. Returns (kind, title, chunks)."""
+    # A local PDF goes down the page-aware path, so pages survive.
+    local = Path(source).expanduser()
+    if local.exists() and local.suffix.lower() == ".pdf":
+        paged = from_pdf_pages(local, title)
+        if paged:
+            return paged
+
     load = _reader_load()
 
     if load is not None:
