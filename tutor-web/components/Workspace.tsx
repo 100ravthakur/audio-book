@@ -170,7 +170,7 @@ export default function Workspace({ initial }: { initial: Opened }) {
 
       <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
         {/* LEFT — outline and progress */}
-        <aside className="card h-fit p-5 lg:sticky lg:top-5">
+        <aside className="card order-2 h-fit p-5 lg:order-1 lg:sticky lg:top-5">
           <p className="eyebrow mb-3">Progress</p>
           <div className="meter"><span style={{ width: `${pct}%` }} /></div>
           <p className="mt-2 text-[12.5px]" style={{ color: "var(--muted)" }}>
@@ -179,7 +179,11 @@ export default function Workspace({ initial }: { initial: Opened }) {
 
           <GoToPage outline={state.outline} onGo={(ord) => jump(ord)} />
 
-          <p className="eyebrow mb-2 mt-6">Outline</p>
+          <details className="outline-fold mt-6">
+            <summary className="eyebrow mb-2 cursor-pointer list-none lg:hidden">
+              Outline — {state.outline.length} parts ▾
+            </summary>
+            <p className="eyebrow mb-2 hidden lg:block">Outline</p>
           <ul className="flex max-h-[46vh] flex-col gap-0.5 overflow-y-auto pr-1">
             {state.outline.map((o) => (
               <li key={o.ord}>
@@ -207,10 +211,11 @@ export default function Workspace({ initial }: { initial: Opened }) {
               </li>
             ))}
           </ul>
+          </details>
         </aside>
 
         {/* RIGHT — the tutor */}
-        <section className="card flex min-h-[64vh] flex-col overflow-hidden">
+        <section className="card order-1 flex min-h-[64vh] flex-col overflow-hidden lg:order-2">
           {howMode === "interview" ? (
             <Interview
               sourceId={state.source.id}
